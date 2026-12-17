@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <title>Taş yünü hat hesaplayıcı</title>
-<meta name="claude:search" content="Taş yünü üretim hattı için mobil hesaplayıcı. Hat hızı, kesim düzeni, istif katı, bir veya iki paketleme ve robot hattı girilir; hattaki üründen çıkan palet, saatlik palet, plaka ağırlığı, palet brüt kilosu, yoğunluk ve olması gereken hat hızı anında hesaplanır. Beyaz zeminli, kırmızı vurgulu sade bir fabrika hesap aracı.">
+<meta name="claude:search" content="Taş yünü üretim hattı için mobil hesaplayıcı. Hat hızı, kesim düzeni, istif katı, bir veya iki paketleme ve robot hattı girilir; hattaki üründen çıkan palet, saatlik palet, plaka ağırlığı, palet kilosu, yoğunluk ve olması gereken hat hızı anında hesaplanır. Beyaz zeminli, kırmızı vurgulu sade bir fabrika hesap aracı.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;112,800&display=swap" rel="stylesheet">
 <style>
@@ -72,7 +72,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px calc(28px + env(safe-area-ins
 <div class="hot"><span>Hattaki üründen palet</span><strong id="o1">–</strong><em id="o1s"></em></div>
 <div class="hot"><span>Saatte palet</span><strong id="o2">–</strong><em id="o2s"></em></div>
 <div><span>1 plaka olması gereken</span><strong id="o3">–</strong><em>kg</em></div>
-<div><span>1 palet brüt ağırlığı</span><strong id="o5">–</strong><em id="o5s">kg</em></div>
+<div><span>1 palet ağırlığı</span><strong id="o5">–</strong><em id="o5s">kg</em></div>
 <div><span>1 plaka yoğunluğu</span><strong id="o4">–</strong><em id="o4s">kg/m³</em></div>
 <div><span>Olması gereken hat hızı</span><strong id="o6">–</strong><em id="o6s">m/dk</em></div>
 </div>
@@ -122,12 +122,10 @@ footer{max-width:1240px;margin:auto;padding:0 16px calc(28px + env(safe-area-ins
 </fieldset>
 
 <fieldset><legend><i>4</i>Palet ağırlığı</legend>
-<div class="grid g3">
+<div class="grid">
 <label>Boş palet <small>kg</small><input id="dara" type="number" inputmode="decimal" step="any" value="20"></label>
-<label>Paket ambalajı <small>kg/paket</small><input id="amb" type="number" inputmode="decimal" step="any" value="0.15"></label>
-<label>Streç / kapak <small>kg/palet</small><input id="pamb" type="number" inputmode="decimal" step="any" value="1.5"></label>
 </div>
-<p class="hint">Brüt palet = plaka sayısı × plaka kg + paket sayısı × paket ambalajı + streç/kapak + boş palet. Ambalaj ve palet ağırlıkları örnek değerdir, kendi değerlerinizi girin.</p>
+<p class="hint">Palet ağırlığı = palette plaka sayısı × plaka kg + boş palet. 20 kg örnek değerdir, kendi paletinizin ağırlığını girin.</p>
 </fieldset>
 
 <details id="adv"><summary>Gelişmiş<small>verim, tartım, kapasite</small></summary>
@@ -150,7 +148,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px calc(28px + env(safe-area-ins
 <script>
 {
 const P={a:{boy:600,en:1200,adet:2},b:{boy:1200,en:600,adet:4}};
-const D={hiz:10,uzun:130,kal:50,verim:100,boy:600,en:1200,adet:2,istif:6,rkat:5,pkat:4,yog:100,tart:'',kap:7.5,fire:4,hpal:'',nhat:'2',pay:50,maxp:'',istif2:6,rkat2:5,pkat2:4,farkli:false,dara:20,amb:0.15,pamb:1.5};
+const D={hiz:10,uzun:130,kal:50,verim:100,boy:600,en:1200,adet:2,istif:6,rkat:5,pkat:4,yog:100,tart:'',kap:7.5,fire:4,hpal:'',nhat:'2',pay:50,maxp:'',istif2:6,rkat2:5,pkat2:4,farkli:false,dara:20};
 const ids=Object.keys(D),$=i=>document.getElementById(i);
 const get=i=>$(i).type==='checkbox'?$(i).checked:$(i).value,set=(i,v)=>$(i).type==='checkbox'?$(i).checked=!!v:$(i).value=v;
 const n=i=>{const v=parseFloat(String($(i).value).replace(',','.'));return isFinite(v)?v:0};
@@ -165,9 +163,9 @@ function calc(){
 const hiz=n('hiz'),uzun=n('uzun'),kal=n('kal')/1000,ver=n('verim')/100,boy=n('boy')/1000,en=n('en')/1000,adet=n('adet'),yog=n('yog'),tart=n('tart');
 const two=$('nhat').value==='2',dif=two&&$('farkli').checked;
 $('farkliL').hidden=!two;$('h2box').hidden=!dif;$('payL').hidden=!two;
-const dara=n('dara'),amb=n('amb'),pamb=n('pamb');
+const dara=n('dara');
 const vol=en*boy*kal,kg=vol*yog,m2=en*boy;
-const mk=(ad,s,ist,pk,rk)=>{const pp=pk*rk,Pl=ist*pp;return{ad,s,ist,pp,P:Pl,net:Pl*kg,brut:Pl*kg+pp*amb+pamb+dara}};
+const mk=(ad,s,ist,pk,rk)=>{const pp=pk*rk,Pl=ist*pp;return{ad,s,ist,pp,P:Pl,net:Pl*kg,brut:Pl*kg+dara}};
 const s1=two?Math.min(Math.max(n('pay'),0),100)/100:1;
 const L=[mk('Hat 1',s1,n('istif'),n('pkat'),n('rkat'))];
 if(two)L.push(dif?mk('Hat 2',1-s1,n('istif2'),n('pkat2'),n('rkat2')):mk('Hat 2',1-s1,n('istif'),n('pkat'),n('rkat')));
@@ -207,7 +205,7 @@ const R=[['sec','Üretim'],['Plaka / dakika',f(plDk,1)],['Plaka / saat',f(plDk*6
 ['Hattaki üründen plaka',f(plUz,0)],
 ['sec','Plaka'],['Ölçü',`${f(n('boy'),0)} × ${f(n('en'),0)} × ${f(n('kal'),0)} mm`],['Hacim',f(vol,4)+' m³'],['Alan',f(m2,2)+' m²']];
 (same?[L[0]]:L).forEach(h=>R.push(['sec',same?(two?'Palet (iki hat aynı)':'Palet'):h.ad+' paleti'],['Palette paket',f(h.pp,0)],['Palette plaka',f(h.P,0)],
-['Palet alanı',f(m2*h.P,1)+' m²'],['Palet hacmi',f(vol*h.P,3)+' m³'],['Net ürün',f(h.net,1)+' kg'],['Ambalaj + palet',f(h.brut-h.net,1)+' kg'],['Brüt ağırlık',f(h.brut,1)+' kg']));
+['Palet alanı',f(m2*h.P,1)+' m²'],['Palet hacmi',f(vol*h.P,3)+' m³'],['Net ürün',f(h.net,1)+' kg'],['Boş palet',f(dara,1)+' kg'],['Palet ağırlığı (ürün + boş palet)',f(h.brut,1)+' kg']));
 if(two)L.forEach(h=>R.push(['sec',h.ad+' üretimi'],['Pay','%'+f(h.s*100,0)],['Paket / dakika',f(h.pdk,2)],['Palet / saat',f(h.palSa,1)],['1 palet süresi',f(60/h.palSa,1)+' dk'],['Hattaki üründen palet',f(h.palUz,2)]));
 $('dl').innerHTML=R.map(r=>r[0]==='sec'?`<dt class="sec">${r[1]}</dt>`:`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
 
@@ -215,7 +213,7 @@ lastText=`Hız ${f(hiz,2)} m/dk · ${f(n('boy'),0)}×${f(n('en'),0)}×${f(n('kal
 Hattaki ${f(uzun,0)} m üründen: ${f(palUz,2)} palet
 Saatte: ${f(palSa,1)} palet${two?' ('+L.map(h=>h.ad+' '+f(h.palSa,1)).join(', ')+')':''}
 1 plaka: ${f(kg,2)} kg
-1 palet brüt: ${L.map(h=>f(h.brut,0)+' kg').join(' / ')}
+1 palet: ${L.map(h=>f(h.brut,0)+' kg').join(' / ')}
 Yoğunluk: ${f(isFinite(real)?real:yog,1)} kg/m³${isFinite(vKap)?`\nOlması gereken hız: ${f(vKap,2)} m/dk`:''}`;
 try{const s={};ids.forEach(i=>s[i]=get(i));localStorage.setItem('tasyunu-v1',JSON.stringify(s))}catch(e){}
 }
