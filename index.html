@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <title>Taş yünü hat hesaplayıcı</title>
-<meta name="claude:search" content="Taş yünü üretim hattı için mobil hesaplayıcı. Lif kapasitesinden olması gereken hat hızı, hat hızı, kesim düzeni, istif katı ve robot dizilimi girilir; hattaki üründen çıkan palet, saatlik palet, plaka yoğunluğu ve plaka ağırlığı anında hesaplanır. Beyaz zeminli, kırmızı vurgulu sade bir fabrika hesap aracı.">
+<meta name="claude:search" content="Taş yünü üretim hattı için mobil hesaplayıcı. Lif kapasitesinden olması gereken hat hızı, hat hızı, kesim düzeni, istif katı ve robot dizilimi (bir veya iki paketleme hattı) girilir; hattaki üründen çıkan palet, saatlik palet, plaka yoğunluğu ve plaka ağırlığı anında hesaplanır. Beyaz zeminli, kırmızı vurgulu sade bir fabrika hesap aracı.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;112,800&display=swap" rel="stylesheet">
 <style>
@@ -98,12 +98,28 @@ footer{max-width:1240px;margin:auto;padding:0 16px calc(30px + env(safe-area-ins
 </div>
 <p class="hint">60 × 120 2'li: 600 mm boy, 1200 mm en, 2 adet. 120 × 60 4'lü: 1200 mm boy, 600 mm en, 4 adet. Sizin hattınızda yön farklıysa boy ve eni değiştirin.</p>
 
-<h2>İstifleme ve robot</h2>
+<h2>Paketleme ve robot hatları</h2>
+<div class="grid">
+<label><b>Paketleme + robot hattı</b>adet<select id="nhat"><option value="1">1 hat</option><option value="2" selected>2 hat (sırayla)</option></select></label>
+<label><b>Hat 1 payı</b>% (sırayla = 50)<input id="pay" type="number" inputmode="decimal" step="any" value="50"></label>
+<label><b>Paketleme kapasitesi</b>paket/dk, hat başına (isteğe bağlı)<input id="maxp" type="number" inputmode="decimal" step="any" placeholder="örn. 6"></label>
+</div>
+<h2 id="h1t">Hat 1: istifleme ve robot</h2>
 <div class="grid">
 <label><b>İstif kat sayısı</b>plaka/paket<input id="istif" type="number" inputmode="numeric" step="1" value="6"></label>
 <label><b>Robot kat sayısı</b>kat/palet<input id="rkat" type="number" inputmode="numeric" step="1" value="5"></label>
 <label><b>Bir kattaki paket</b>paket/kat<input id="pkat" type="number" inputmode="numeric" step="1" value="4"></label>
 <label><b>Palette paket</b>paket<input id="ppal" type="text" readonly tabindex="-1"></label>
+</div>
+<div id="h2box">
+<h2>Hat 2: istifleme ve robot</h2>
+<div class="grid">
+<label><b>İstif kat sayısı</b>plaka/paket<input id="istif2" type="number" inputmode="numeric" step="1" value="6"></label>
+<label><b>Robot kat sayısı</b>kat/palet<input id="rkat2" type="number" inputmode="numeric" step="1" value="5"></label>
+<label><b>Bir kattaki paket</b>paket/kat<input id="pkat2" type="number" inputmode="numeric" step="1" value="4"></label>
+<label><b>Palette paket</b>paket<input id="ppal2" type="text" readonly tabindex="-1"></label>
+</div>
+<p class="hint">Ürünler iki hatta sırayla gider: hat 1 payı 50 ise plakaların yarısı her hatta paketlenir. Hat 2 ayarları hat 1 ile aynıysa toplam palet/saat değişmez, yalnızca hatlara bölünür.</p>
 </div>
 
 <h2>Yoğunluk</h2>
@@ -125,12 +141,12 @@ footer{max-width:1240px;margin:auto;padding:0 16px calc(30px + env(safe-area-ins
 <dl id="dl"></dl>
 </section>
 </main>
-<footer>Formüller: plaka/dk = hız ÷ plaka boyu × yan yana adet × verim. Palet = plaka ÷ (istif katı × paket/kat × robot katı). Plaka ağırlığı = en × boy × kalınlık × yoğunluk. Yoğunluk = tartılan kg ÷ plaka hacmi. Hız = kapasite × (1 − fire) ÷ (60 × genişlik × kalınlık × yoğunluk).</footer>
+<footer>Formüller: plaka/dk = hız ÷ plaka boyu × yan yana adet × verim. Palet = plaka ÷ (istif katı × paket/kat × robot katı); iki hatta her hat kendi payı ve ayarıyla ayrı hesaplanır ve toplanır. Plaka ağırlığı = en × boy × kalınlık × yoğunluk. Yoğunluk = tartılan kg ÷ plaka hacmi. Hız = kapasite × (1 − fire) ÷ (60 × genişlik × kalınlık × yoğunluk).</footer>
 
 <script>
 {
 const P={a:{boy:600,en:1200,adet:2},b:{boy:1200,en:600,adet:4}};
-const D={hiz:10,uzun:130,kal:50,verim:100,boy:600,en:1200,adet:2,istif:6,rkat:5,pkat:4,yog:100,tart:'',kap:7.5,fire:4,hpal:''};
+const D={hiz:10,uzun:130,kal:50,verim:100,boy:600,en:1200,adet:2,istif:6,rkat:5,pkat:4,yog:100,tart:'',kap:7.5,fire:4,hpal:'',nhat:'2',pay:50,maxp:'',istif2:6,rkat2:5,pkat2:4};
 const ids=Object.keys(D),$=i=>document.getElementById(i);
 const n=i=>{const v=parseFloat(String($(i).value).replace(',','.'));return isFinite(v)?v:0};
 const f=(x,d=1)=>isFinite(x)?x.toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:0}):'–';
@@ -143,46 +159,53 @@ document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed
 function calc(){
 const hiz=n('hiz'),uzun=n('uzun'),kal=n('kal')/1000,ver=n('verim')/100,boy=n('boy')/1000,en=n('en')/1000,adet=n('adet'),istif=n('istif'),rkat=n('rkat'),pkat=n('pkat'),yog=n('yog'),tart=n('tart');
 const ppal=pkat*rkat,plPal=istif*ppal;
+const two=$('nhat').value==='2';$('h2box').hidden=!two;$('pay').closest('label').hidden=!two;$('h1t').textContent=two?'Hat 1: istifleme ve robot':'İstifleme ve robot';
+const istif2=n('istif2'),ppal2=n('pkat2')*n('rkat2'),plPal2=istif2*ppal2,maxp=n('maxp');
+const s1=two?Math.min(Math.max(n('pay'),0),100)/100:1,s2=1-s1;
+const L=[{ad:'Hat 1',s:s1,istif,P:plPal,ppal}];if(two)L.push({ad:'Hat 2',s:s2,istif:istif2,P:plPal2,ppal:ppal2});
+const k=L.reduce((a,h)=>a+(h.s>0?h.s/h.P:0),0);$('ppal2').value=f(ppal2,0);
 const kap=n('kap'),fire=n('fire')/100,hpal=n('hpal'),W=en*adet;
 const vKap=W*kal*yog>0?kap*1000*(1-fire)/(60*W*kal*yog):NaN;
-const vPal=hpal>0&&adet>0&&ver>0?hpal*plPal*boy/(60*adet*ver):NaN;
+const vPal=hpal>0&&adet>0&&ver>0?hpal*boy/(60*adet*ver*k):NaN;
 $('vkap').value=f(vKap,2);
-let vb=`Kapasiteye göre hız <b>${f(vKap,2)} m/dk</b>: ${f(kap,2)} t/saat lif, ${f(yog,0)} kg/m³ ve ${f(n('kal'),0)} mm kalınlıkta. Bu hızda saatte ${f(vKap/boy*adet*ver*60/plPal,1)} palet çıkar.`;
+let vb=`Kapasiteye göre hız <b>${f(vKap,2)} m/dk</b>: ${f(kap,2)} t/saat lif, ${f(yog,0)} kg/m³ ve ${f(n('kal'),0)} mm kalınlıkta. Bu hızda saatte ${f(vKap/boy*adet*ver*60*k,1)} palet çıkar.`;
 if(isFinite(vPal))vb+=`<br>Hedef ${f(hpal,1)} palet/saat için gereken hız <b>${f(vPal,2)} m/dk</b>. Bunun için gereken kapasite ${f(vPal*60*W*kal*yog/(1-fire)/1000,2)} t/saat.`;
 if(Math.abs(hiz-vKap)>0.05&&isFinite(vKap))vb+=`<br>Girilen hat hızı ${f(hiz,2)} m/dk: bu hızda yoğunluk ${f(kap*1000*(1-fire)/(60*W*kal*hiz),1)} kg/m³ olur.`;
 $('vbox').innerHTML=vb;window._vKap=vKap;
 $('gen').value=f(n('en')*adet,0);$('ppal').value=f(ppal,0);
 const plDk=boy>0?hiz/boy*adet*ver:NaN;
 const plUz=boy>0?Math.floor(uzun/boy)*adet:NaN;
-const palUz=plUz/plPal,palSa=plDk*60/plPal;
+const palUz=plUz*k,palSa=plDk*60*k;
+L.forEach(h=>{h.plUz=plUz*h.s;h.palUz=h.plUz/h.P;h.palSa=plDk*60*h.s/h.P;h.pdk=plDk*h.s/h.istif});
 const vol=en*boy*kal,kg=vol*yog;
 const real=tart>0&&vol>0?tart/vol:NaN;
-const palKg=kg*plPal,m2=en*boy,palM2=m2*plPal,palM3=vol*plPal;
+const palKg=kg*plPal,m2=en*boy,palM2=m2*plPal,palM3=vol*plPal;/* palet alanı/hacmi/ağırlığı hat 1 paleti içindir */
 $('o1').textContent=f(palUz,2);
-const tam=Math.floor(palUz+1e-9),art=plUz-tam*plPal;
-$('o1s').textContent=isFinite(palUz)?`${f(tam,0)} tam palet + ${f(art,0)} plaka`:'';
+$('o1s').textContent=isFinite(palUz)?L.map(h=>{const t=Math.floor(h.palUz+1e-9);return `${two?h.ad+': ':''}${f(t,0)} tam palet + ${f(Math.round(h.plUz-t*h.P),0)} plaka`}).join(' · '):'';
 $('o2').textContent=f(palSa,1);
-$('o2s').textContent=isFinite(palSa)&&palSa>0?`1 palet ${f(60/palSa,1)} dk`:'';
+$('o2s').textContent=isFinite(palSa)&&palSa>0?(two?L.map(h=>`${h.ad}: ${f(h.palSa,1)}`).join(' · '):`1 palet ${f(60/palSa,1)} dk`):'';
 $('o3').textContent=f(kg,2);
 $('o4').textContent=f(isFinite(real)?real:yog,1);
 $('o4s').textContent=isFinite(real)?'kg/m³, tartıma göre':'kg/m³, hedef (tartım girilmedi)';
 let fl='';
 if(isFinite(real)){const d=(real-yog)/yog*100,cls=Math.abs(d)<=3?'flag ok':'flag';
 fl=`<div class="${cls}">Tartılan plaka hedeften ${f(Math.abs(d),1)}% ${d>=0?'ağır':'hafif'}: ${f(tart-kg,2)} kg fark. ${Math.abs(d)<=3?'±3% içinde.':'±3% dışında, kontrol edin.'}</div>`}
+if(maxp>0)L.forEach(h=>{const y=h.pdk/maxp*100;fl+=`<div class="${y>100?'flag':'flag ok'}">${two?h.ad:'Paketleme'}: ${f(h.pdk,2)} paket/dk, kapasitenin %${f(y,0)}'i. ${y>100?'Kapasite aşılıyor: hızı düşürün ya da payı değiştirin.':'Kapasite yeterli.'}</div>`});
 $('flag').innerHTML=fl;
 const rows=[
-['Plaka / dakika',f(plDk,1)],['Plaka / saat',f(plDk*60,0)],['Paket / saat',f(plDk*60/istif,1)],
-['Hattaki üründen plaka',f(plUz,0)],['Hattaki üründen paket',f(plUz/istif,1)],
-['Palette plaka',f(plPal,0)],['Vardiya (8 saat) palet',f(palSa*8,1)],['Gün (24 saat) palet',f(palSa*24,1)],
+['Plaka / dakika',f(plDk,1)],['Plaka / saat',f(plDk*60,0)],['Paket / saat',f(L.reduce((a,h)=>a+h.pdk,0)*60,1)],
+['Hattaki üründen plaka',f(plUz,0)],['Hattaki üründen paket',f(L.reduce((a,h)=>a+h.plUz/h.istif,0),1)],
+...(two?[]:[['Palette plaka',f(plPal,0)]]),
+...(two?L.flatMap(h=>[[`${h.ad}: palette plaka`,f(h.P,0)],[`${h.ad}: paket / dakika`,f(h.pdk,2)],[`${h.ad}: palet / saat`,f(h.palSa,1)],[`${h.ad}: 1 palet süresi`,f(60/h.palSa,1)+' dk'],[`${h.ad}: hattaki üründen palet`,f(h.palUz,2)]]):[]),['Vardiya (8 saat) palet',f(palSa*8,1)],['Gün (24 saat) palet',f(palSa*24,1)],
 ['Plaka hacmi',f(vol,4)+' m³'],['Plaka alanı',f(m2,2)+' m²'],
-['Palet alanı',f(palM2,2)+' m²'],['Palet hacmi',f(palM3,3)+' m³'],['Palet net ağırlığı',f(palKg,1)+' kg'],
+...L.flatMap(h=>[[`${two?h.ad+': p':'P'}alet alanı`,f(m2*h.P,2)+' m²'],[`${two?h.ad+': p':'P'}alet hacmi`,f(vol*h.P,3)+' m³'],[`${two?h.ad+': p':'P'}alet net ağırlığı`,f(kg*h.P,1)+' kg']]),
 ['Saatlik üretim',f(plDk*60*m2,0)+' m²'],['Saatlik üretim',f(plDk*60*kg/1000,2)+' ton']];
 $('dl').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
-lastText=`Hız ${hiz} m/dk, ${n('boy')}×${n('en')}×${n('kal')} mm, ${adet}'li, istif ${istif}, robot ${pkat}×${rkat}\nHattaki ${uzun} m üründen: ${f(palUz,2)} palet\nSaatte: ${f(palSa,1)} palet\nPlaka ağırlığı (${yog} kg/m³): ${f(kg,2)} kg\nYoğunluk: ${f(isFinite(real)?real:yog,1)} kg/m³`;
+lastText=`Hız ${hiz} m/dk, ${n('boy')}×${n('en')}×${n('kal')} mm, ${adet}'li, istif ${istif}, robot ${pkat}×${rkat}${two?`; hat 2 istif ${istif2}, robot ${n('pkat2')}×${n('rkat2')}, pay %${f(s1*100,0)}/${f(s2*100,0)}`:''}\nHattaki ${uzun} m üründen: ${f(palUz,2)} palet\nSaatte: ${f(palSa,1)} palet\nPlaka ağırlığı (${yog} kg/m³): ${f(kg,2)} kg\nYoğunluk: ${f(isFinite(real)?real:yog,1)} kg/m³`;
 mark();
 try{const s={};ids.forEach(i=>s[i]=$(i).value);localStorage.setItem('tasyunu-v1',JSON.stringify(s))}catch(e){}
 }
-$('f').addEventListener('input',calc);
+$('f').addEventListener('input',calc);$('f').addEventListener('change',calc);
 $('f').addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('#seg button').forEach(b=>b.addEventListener('click',()=>{const p=P[b.dataset.p];
 if(p)for(const k in p)$(k).value=p[k];else{b.setAttribute('aria-pressed',true);$('boy').focus()}
