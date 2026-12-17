@@ -12,207 +12,221 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <title>Taş yünü hat hesaplayıcı</title>
-<meta name="claude:search" content="Taş yünü üretim hattı için mobil hesaplayıcı. Lif kapasitesinden olması gereken hat hızı, hat hızı, kesim düzeni, istif katı ve robot dizilimi (bir veya iki paketleme hattı) girilir; hattaki üründen çıkan palet, saatlik palet, plaka yoğunluğu ve plaka ağırlığı anında hesaplanır. Beyaz zeminli, kırmızı vurgulu sade bir fabrika hesap aracı.">
+<meta name="claude:search" content="Taş yünü üretim hattı için mobil hesaplayıcı. Hat hızı, kesim düzeni, istif katı, bir veya iki paketleme ve robot hattı girilir; hattaki üründen çıkan palet, saatlik palet, plaka ağırlığı, palet brüt kilosu, yoğunluk ve olması gereken hat hızı anında hesaplanır. Beyaz zeminli, kırmızı vurgulu sade bir fabrika hesap aracı.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;112,800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#2c2c2c);--field:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#666,#9a9a9a);--line:light-dark(#e2e2e2,#2c2c2c);--field:light-dark(#f3f3f3,#1b1b1b);--red:#e4002b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-header{border-top:8px solid var(--red);padding:calc(20px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));max-width:1240px;margin:auto}
-h1{font-size:clamp(30px,7vw,48px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 6px}
-header p{margin:0;color:var(--grey);max-width:62ch}
-main{max-width:1240px;margin:auto;padding:0 16px 40px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}#out{position:sticky;top:12px}}
-h2{font-size:15px;font-weight:600;margin:26px 0 10px;padding-top:8px;border-top:3px solid var(--ink)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{border-top:8px solid var(--red);padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 4px max(16px,env(safe-area-inset-left));max-width:1240px;margin:auto}
+h1{font-size:clamp(26px,6vw,44px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0}
+main{max-width:1240px;margin:auto;padding:0 16px 32px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:start}#out{order:2;position:sticky;top:12px}#f{order:1}}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;border-top:6px solid var(--ink);margin-top:10px}
+.big div{padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.big span{display:block;font-size:13px;color:var(--grey);line-height:1.25}
+.big strong{display:block;font-size:clamp(32px,9vw,56px);line-height:1;font-weight:800;font-stretch:112%;font-variant-numeric:tabular-nums;margin:5px 0 3px}
+.big em{font-style:normal;font-size:13px;color:var(--grey);display:block;line-height:1.3}
+.big .hot strong{color:var(--red)}
+.flag{margin-top:10px;padding:9px 12px;border-left:6px solid var(--red);background:var(--field);font-size:14px}
+.flag.ok{border-color:#1f8a3b}
+fieldset{border:0;margin:0 0 6px;padding:0}
+legend{font-size:17px;font-weight:800;font-stretch:112%;padding:12px 0 8px;width:100%;border-top:3px solid var(--ink)}
+legend i{font-style:normal;color:var(--red);margin-right:6px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
-label{display:block;font-size:13px;color:var(--grey)}
-label b{display:block;font-weight:600;color:var(--ink);font-size:14px;margin-bottom:3px}
-input,select{width:100%;font:600 18px Archivo,sans-serif;padding:10px 12px;min-height:48px;border:2px solid transparent;border-radius:6px;background:var(--field);color:var(--ink)}
+@media(min-width:600px){.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+label{display:block;font-size:14px;font-weight:600}
+label small{font-weight:400;color:var(--grey)}
+input,select{display:block;width:100%;margin-top:4px;font:600 18px Archivo,sans-serif;padding:9px 12px;min-height:48px;border:2px solid transparent;border-radius:6px;background:var(--field);color:var(--ink)}
 input:focus,select:focus{outline:none;border-color:var(--red)}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.seg button{min-height:52px;font:600 15px Archivo,sans-serif;border:2px solid var(--line);background:none;color:var(--ink);border-radius:6px;cursor:pointer;line-height:1.15}
+input[readonly]{background:none;border:2px dashed var(--line)}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:400;min-height:44px}
+.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--red)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.seg button{min-height:50px;font:600 15px Archivo,sans-serif;border:2px solid var(--line);background:none;color:var(--ink);border-radius:6px;cursor:pointer;line-height:1.15}
 .seg button small{display:block;font-weight:400;color:var(--grey);font-size:12px}
 .seg button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
 .seg button[aria-pressed=true] small{color:#fff}
-.seg button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.hint{font-size:13px;color:var(--grey);margin:6px 0 0}
-#out{padding-top:6px}
-.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:8px solid var(--ink)}
-.big div{padding:14px 0 16px;border-bottom:1px solid var(--line)}
-.big div:nth-child(odd){padding-right:12px}
-.big span{display:block;font-size:14px;color:var(--grey)}
-.big strong{display:block;font-size:clamp(40px,11vw,72px);line-height:1;font-weight:800;font-stretch:112%;font-variant-numeric:tabular-nums;margin:6px 0 2px}
-.big em{font-style:normal;font-size:14px;color:var(--grey)}
-.big .hot strong{color:var(--red)}
-dl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:18px 0 0;font-variant-numeric:tabular-nums}
-dt,dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+details{border-top:3px solid var(--ink);margin-top:6px}
+summary{font-size:17px;font-weight:800;font-stretch:112%;padding:12px 0;cursor:pointer;min-height:44px}
+summary small{font-weight:400;font-stretch:100%;font-size:13px;color:var(--grey);margin-left:6px}
+.hint{font-size:13px;color:var(--grey);margin:8px 0 0}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0;font-variant-numeric:tabular-nums;font-size:15px}
+dt,dd{padding:7px 0;border-bottom:1px solid var(--line);margin:0}
 dd{font-weight:600;text-align:right;padding-left:10px}
-.stack{display:flex;gap:3px;align-items:flex-end;flex-wrap:wrap;margin:18px 0 4px}
-.flag{margin-top:14px;padding:10px 12px;border-left:6px solid var(--red);background:var(--field);font-size:15px}
-.flag.ok{border-color:#1f8a3b}
-.row{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
-.row button{min-height:44px;padding:0 16px;font:600 15px Archivo,sans-serif;border:2px solid var(--ink);background:none;color:var(--ink);border-radius:6px;cursor:pointer}
-.row button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-footer{max-width:1240px;margin:auto;padding:0 16px calc(30px + env(safe-area-inset-bottom));font-size:13px;color:var(--grey)}
+dt.sec{grid-column:1/-1;font-weight:800;padding-top:14px;border-bottom:2px solid var(--ink)}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.row button{min-height:44px;padding:0 14px;font:600 15px Archivo,sans-serif;border:2px solid var(--ink);background:none;color:var(--ink);border-radius:6px;cursor:pointer}
+footer{max-width:1240px;margin:auto;padding:0 16px calc(28px + env(safe-area-inset-bottom));font-size:13px;color:var(--grey)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header>
-<h1>Taş yünü hat hesaplayıcı</h1>
-<p>Değerleri girin; palet, saatlik üretim, yoğunluk ve plaka ağırlığı anında hesaplanır. Girdiler bu cihazda saklanır.</p>
-</header>
+<header><h1>Taş yünü hat hesaplayıcı</h1></header>
 <main>
-<form id="f" autocomplete="off">
-<h2>Hat</h2>
-<div class="grid">
-<label><b>Hat hızı</b>m/dk<input id="hiz" type="number" inputmode="decimal" step="any" value="10"></label>
-<label><b>Hattaki ürün uzunluğu</b>m<input id="uzun" type="number" inputmode="decimal" step="any" value="130"></label>
-<label><b>Kalınlık</b>mm<input id="kal" type="number" inputmode="decimal" step="any" value="50"></label>
-<label><b>Verim</b>% (duruş, fire)<input id="verim" type="number" inputmode="decimal" step="any" value="100"></label>
-</div>
-
-<h2>Olması gereken hat hızı</h2>
-<div class="grid">
-<label><b>Lif / ürün kapasitesi</b>ton/saat (fırın çıkışı)<input id="kap" type="number" inputmode="decimal" step="any" value="7.5"></label>
-<label><b>Kenar kesim ve fire</b>%<input id="fire" type="number" inputmode="decimal" step="any" value="4"></label>
-<label><b>Hedef palet</b>palet/saat (isteğe bağlı)<input id="hpal" type="number" inputmode="decimal" step="any" placeholder="örn. 18"></label>
-<label><b>Önerilen hız</b>m/dk<input id="vkap" type="text" readonly tabindex="-1"></label>
-</div>
-<div class="flag ok" id="vbox"></div>
-<div class="row" style="margin-top:10px"><button type="button" id="use">Önerilen hızı hat hızına yaz</button></div>
-<p class="hint">Hız = kapasite × (1 − fire) ÷ (60 × net genişlik × kalınlık × yoğunluk). Net genişlik = plaka eni × yan yana adet.</p>
-
-<h2>Testere kesim düzeni</h2>
-<div class="seg" id="seg">
-<button type="button" data-p="a">60 × 120<small>yan yana 2'li</small></button>
-<button type="button" data-p="b">120 × 60<small>yan yana 4'lü</small></button>
-<button type="button" data-p="c">Özel<small>elle gir</small></button>
-</div>
-<div class="grid" style="margin-top:10px">
-<label><b>Plaka boyu</b>hat yönünde, mm<input id="boy" type="number" inputmode="decimal" step="any" value="600"></label>
-<label><b>Plaka eni</b>hat genişliğinde, mm<input id="en" type="number" inputmode="decimal" step="any" value="1200"></label>
-<label><b>Yan yana adet</b>plaka/kesim<input id="adet" type="number" inputmode="numeric" step="1" value="2"></label>
-<label><b>Net hat genişliği</b>mm<input id="gen" type="text" readonly tabindex="-1"></label>
-</div>
-<p class="hint">60 × 120 2'li: 600 mm boy, 1200 mm en, 2 adet. 120 × 60 4'lü: 1200 mm boy, 600 mm en, 4 adet. Sizin hattınızda yön farklıysa boy ve eni değiştirin.</p>
-
-<h2>Paketleme ve robot hatları</h2>
-<div class="grid">
-<label><b>Paketleme + robot hattı</b>adet<select id="nhat"><option value="1">1 hat</option><option value="2" selected>2 hat (sırayla)</option></select></label>
-<label><b>Hat 1 payı</b>% (sırayla = 50)<input id="pay" type="number" inputmode="decimal" step="any" value="50"></label>
-<label><b>Paketleme kapasitesi</b>paket/dk, hat başına (isteğe bağlı)<input id="maxp" type="number" inputmode="decimal" step="any" placeholder="örn. 6"></label>
-</div>
-<h2 id="h1t">Hat 1: istifleme ve robot</h2>
-<div class="grid">
-<label><b>İstif kat sayısı</b>plaka/paket<input id="istif" type="number" inputmode="numeric" step="1" value="6"></label>
-<label><b>Robot kat sayısı</b>kat/palet<input id="rkat" type="number" inputmode="numeric" step="1" value="5"></label>
-<label><b>Bir kattaki paket</b>paket/kat<input id="pkat" type="number" inputmode="numeric" step="1" value="4"></label>
-<label><b>Palette paket</b>paket<input id="ppal" type="text" readonly tabindex="-1"></label>
-</div>
-<div id="h2box">
-<h2>Hat 2: istifleme ve robot</h2>
-<div class="grid">
-<label><b>İstif kat sayısı</b>plaka/paket<input id="istif2" type="number" inputmode="numeric" step="1" value="6"></label>
-<label><b>Robot kat sayısı</b>kat/palet<input id="rkat2" type="number" inputmode="numeric" step="1" value="5"></label>
-<label><b>Bir kattaki paket</b>paket/kat<input id="pkat2" type="number" inputmode="numeric" step="1" value="4"></label>
-<label><b>Palette paket</b>paket<input id="ppal2" type="text" readonly tabindex="-1"></label>
-</div>
-<p class="hint">Ürünler iki hatta sırayla gider: hat 1 payı 50 ise plakaların yarısı her hatta paketlenir. Hat 2 ayarları hat 1 ile aynıysa toplam palet/saat değişmez, yalnızca hatlara bölünür.</p>
-</div>
-
-<h2>Yoğunluk</h2>
-<div class="grid">
-<label><b>Hedef yoğunluk</b>kg/m³<input id="yog" type="number" inputmode="decimal" step="any" value="100"></label>
-<label><b>Tartılan plaka</b>kg (isteğe bağlı)<input id="tart" type="number" inputmode="decimal" step="any" placeholder="örn. 3,5"></label>
-</div>
-<div class="row"><button type="button" id="reset">Varsayılana dön</button><button type="button" id="copy">Sonuçları kopyala</button></div>
-</form>
-
 <section id="out" aria-live="polite">
 <div class="big">
 <div class="hot"><span>Hattaki üründen palet</span><strong id="o1">–</strong><em id="o1s"></em></div>
 <div class="hot"><span>Saatte palet</span><strong id="o2">–</strong><em id="o2s"></em></div>
 <div><span>1 plaka olması gereken</span><strong id="o3">–</strong><em>kg</em></div>
+<div><span>1 palet brüt ağırlığı</span><strong id="o5">–</strong><em id="o5s">kg</em></div>
 <div><span>1 plaka yoğunluğu</span><strong id="o4">–</strong><em id="o4s">kg/m³</em></div>
+<div><span>Olması gereken hat hızı</span><strong id="o6">–</strong><em id="o6s">m/dk</em></div>
 </div>
 <div id="flag"></div>
-<dl id="dl"></dl>
+<details id="all"><summary>Tüm sonuçlar</summary><dl id="dl"></dl></details>
+<div class="row"><button type="button" id="copy">Sonuçları kopyala</button><button type="button" id="reset">Varsayılana dön</button></div>
 </section>
+
+<form id="f" autocomplete="off">
+<fieldset><legend><i>1</i>Ürün</legend>
+<div class="seg" id="seg">
+<button type="button" data-p="a">60 × 120<small>yan yana 2'li</small></button>
+<button type="button" data-p="b">120 × 60<small>yan yana 4'lü</small></button>
+<button type="button" data-p="c">Özel<small>elle gir</small></button>
+</div>
+<div class="grid">
+<label>Kalınlık <small>mm</small><input id="kal" type="number" inputmode="decimal" step="any" value="50"></label>
+<label>Hedef yoğunluk <small>kg/m³</small><input id="yog" type="number" inputmode="decimal" step="any" value="100"></label>
+</div>
+<div id="ozel" class="grid g3" style="margin-top:10px">
+<label>Boy <small>hat yönü, mm</small><input id="boy" type="number" inputmode="decimal" step="any" value="600"></label>
+<label>En <small>mm</small><input id="en" type="number" inputmode="decimal" step="any" value="1200"></label>
+<label>Yan yana <small>adet</small><input id="adet" type="number" inputmode="numeric" step="1" value="2"></label>
+</div>
+</fieldset>
+
+<fieldset><legend><i>2</i>Hat</legend>
+<div class="grid">
+<label>Hat hızı <small>m/dk</small><input id="hiz" type="number" inputmode="decimal" step="any" value="10"></label>
+<label>Hattaki ürün <small>m</small><input id="uzun" type="number" inputmode="decimal" step="any" value="130"></label>
+</div>
+</fieldset>
+
+<fieldset><legend><i>3</i>Paketleme ve robot</legend>
+<div class="grid">
+<label>Hat sayısı<select id="nhat"><option value="1">1 hat</option><option value="2" selected>2 hat (sırayla)</option></select></label>
+<label>İstif katı <small>plaka/paket</small><input id="istif" type="number" inputmode="numeric" step="1" value="6"></label>
+<label>Kattaki paket <small>robot</small><input id="pkat" type="number" inputmode="numeric" step="1" value="4"></label>
+<label>Robot katı <small>kat/palet</small><input id="rkat" type="number" inputmode="numeric" step="1" value="5"></label>
+</div>
+<label class="chk" id="farkliL"><input id="farkli" type="checkbox"> Hat 2'nin istif / robot ayarı farklı</label>
+<div id="h2box" class="grid g3">
+<label>Hat 2 istif katı<input id="istif2" type="number" inputmode="numeric" step="1" value="6"></label>
+<label>Hat 2 kattaki paket<input id="pkat2" type="number" inputmode="numeric" step="1" value="4"></label>
+<label>Hat 2 robot katı<input id="rkat2" type="number" inputmode="numeric" step="1" value="5"></label>
+</div>
+</fieldset>
+
+<fieldset><legend><i>4</i>Palet ağırlığı</legend>
+<div class="grid g3">
+<label>Boş palet <small>kg</small><input id="dara" type="number" inputmode="decimal" step="any" value="20"></label>
+<label>Paket ambalajı <small>kg/paket</small><input id="amb" type="number" inputmode="decimal" step="any" value="0.15"></label>
+<label>Streç / kapak <small>kg/palet</small><input id="pamb" type="number" inputmode="decimal" step="any" value="1.5"></label>
+</div>
+<p class="hint">Brüt palet = plaka sayısı × plaka kg + paket sayısı × paket ambalajı + streç/kapak + boş palet. Ambalaj ve palet ağırlıkları örnek değerdir, kendi değerlerinizi girin.</p>
+</fieldset>
+
+<details id="adv"><summary>Gelişmiş<small>verim, tartım, kapasite</small></summary>
+<div class="grid">
+<label>Verim <small>% çalışma oranı</small><input id="verim" type="number" inputmode="decimal" step="any" value="100"></label>
+<label>Tartılan plaka <small>kg</small><input id="tart" type="number" inputmode="decimal" step="any" placeholder="örn. 3,7"></label>
+<label>Lif kapasitesi <small>ton/saat</small><input id="kap" type="number" inputmode="decimal" step="any" value="7.5"></label>
+<label>Kenar kesim fire <small>%</small><input id="fire" type="number" inputmode="decimal" step="any" value="4"></label>
+<label>Hedef palet <small>palet/saat</small><input id="hpal" type="number" inputmode="decimal" step="any" placeholder="örn. 18"></label>
+<label>Paketleme kapasitesi <small>paket/dk, hat başına</small><input id="maxp" type="number" inputmode="decimal" step="any" placeholder="örn. 6"></label>
+<label id="payL">Hat 1 payı <small>%, sırayla = 50</small><input id="pay" type="number" inputmode="decimal" step="any" value="50"></label>
+</div>
+<p class="hint">Verim: hattın saatin ne kadarında sağlam ürün ürettiği. Duruş, ayar değişimi ve hurdaya ayrılan plakalar verimi düşürür. 100 = hiç duruş ve hurda yok.</p>
+<div class="row"><button type="button" id="use">Olması gereken hızı hat hızına yaz</button></div>
+</details>
+</form>
 </main>
-<footer>Formüller: plaka/dk = hız ÷ plaka boyu × yan yana adet × verim. Palet = plaka ÷ (istif katı × paket/kat × robot katı); iki hatta her hat kendi payı ve ayarıyla ayrı hesaplanır ve toplanır. Plaka ağırlığı = en × boy × kalınlık × yoğunluk. Yoğunluk = tartılan kg ÷ plaka hacmi. Hız = kapasite × (1 − fire) ÷ (60 × genişlik × kalınlık × yoğunluk).</footer>
+<footer>Plaka/dk = hız ÷ boy × yan yana adet × verim. Palet = plaka ÷ (istif × kattaki paket × robot katı). Plaka kg = en × boy × kalınlık × yoğunluk. Olması gereken hız = kapasite × (1 − fire) ÷ (60 × net genişlik × kalınlık × yoğunluk).</footer>
 
 <script>
 {
 const P={a:{boy:600,en:1200,adet:2},b:{boy:1200,en:600,adet:4}};
-const D={hiz:10,uzun:130,kal:50,verim:100,boy:600,en:1200,adet:2,istif:6,rkat:5,pkat:4,yog:100,tart:'',kap:7.5,fire:4,hpal:'',nhat:'2',pay:50,maxp:'',istif2:6,rkat2:5,pkat2:4};
+const D={hiz:10,uzun:130,kal:50,verim:100,boy:600,en:1200,adet:2,istif:6,rkat:5,pkat:4,yog:100,tart:'',kap:7.5,fire:4,hpal:'',nhat:'2',pay:50,maxp:'',istif2:6,rkat2:5,pkat2:4,farkli:false,dara:20,amb:0.15,pamb:1.5};
 const ids=Object.keys(D),$=i=>document.getElementById(i);
+const get=i=>$(i).type==='checkbox'?$(i).checked:$(i).value,set=(i,v)=>$(i).type==='checkbox'?$(i).checked=!!v:$(i).value=v;
 const n=i=>{const v=parseFloat(String($(i).value).replace(',','.'));return isFinite(v)?v:0};
-const f=(x,d=1)=>isFinite(x)?x.toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:0}):'–';
-let lastText='';
-try{const s=JSON.parse(localStorage.getItem('tasyunu-v1')||'{}');ids.forEach(i=>{if(s[i]!==undefined)$(i).value=s[i]})}catch(e){}
+const f=(x,d=1)=>isFinite(x)?x.toLocaleString('tr-TR',{maximumFractionDigits:d}):'–';
+let lastText='',vKap=NaN,preset='a';
+try{const s=JSON.parse(localStorage.getItem('tasyunu-v1')||'{}');ids.forEach(i=>{if(s[i]!==undefined)set(i,s[i])})}catch(e){}
 
-function mark(){const b=n('boy'),e=n('en'),a=n('adet');let k='c';for(const p in P)if(P[p].boy==b&&P[p].en==e&&P[p].adet==a)k=p;
-document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p==k))}
+function mark(){const b=n('boy'),e=n('en'),a=n('adet');preset='c';for(const p in P)if(P[p].boy==b&&P[p].en==e&&P[p].adet==a)preset=p;}
+function seg(){document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p==preset));$('ozel').hidden=preset!=='c'}
 
 function calc(){
-const hiz=n('hiz'),uzun=n('uzun'),kal=n('kal')/1000,ver=n('verim')/100,boy=n('boy')/1000,en=n('en')/1000,adet=n('adet'),istif=n('istif'),rkat=n('rkat'),pkat=n('pkat'),yog=n('yog'),tart=n('tart');
-const ppal=pkat*rkat,plPal=istif*ppal;
-const two=$('nhat').value==='2';$('h2box').hidden=!two;$('pay').closest('label').hidden=!two;$('h1t').textContent=two?'Hat 1: istifleme ve robot':'İstifleme ve robot';
-const istif2=n('istif2'),ppal2=n('pkat2')*n('rkat2'),plPal2=istif2*ppal2,maxp=n('maxp');
-const s1=two?Math.min(Math.max(n('pay'),0),100)/100:1,s2=1-s1;
-const L=[{ad:'Hat 1',s:s1,istif,P:plPal,ppal}];if(two)L.push({ad:'Hat 2',s:s2,istif:istif2,P:plPal2,ppal:ppal2});
-const k=L.reduce((a,h)=>a+(h.s>0?h.s/h.P:0),0);$('ppal2').value=f(ppal2,0);
-const kap=n('kap'),fire=n('fire')/100,hpal=n('hpal'),W=en*adet;
-const vKap=W*kal*yog>0?kap*1000*(1-fire)/(60*W*kal*yog):NaN;
-const vPal=hpal>0&&adet>0&&ver>0?hpal*boy/(60*adet*ver*k):NaN;
-$('vkap').value=f(vKap,2);
-let vb=`Kapasiteye göre hız <b>${f(vKap,2)} m/dk</b>: ${f(kap,2)} t/saat lif, ${f(yog,0)} kg/m³ ve ${f(n('kal'),0)} mm kalınlıkta. Bu hızda saatte ${f(vKap/boy*adet*ver*60*k,1)} palet çıkar.`;
-if(isFinite(vPal))vb+=`<br>Hedef ${f(hpal,1)} palet/saat için gereken hız <b>${f(vPal,2)} m/dk</b>. Bunun için gereken kapasite ${f(vPal*60*W*kal*yog/(1-fire)/1000,2)} t/saat.`;
-if(Math.abs(hiz-vKap)>0.05&&isFinite(vKap))vb+=`<br>Girilen hat hızı ${f(hiz,2)} m/dk: bu hızda yoğunluk ${f(kap*1000*(1-fire)/(60*W*kal*hiz),1)} kg/m³ olur.`;
-$('vbox').innerHTML=vb;window._vKap=vKap;
-$('gen').value=f(n('en')*adet,0);$('ppal').value=f(ppal,0);
-const plDk=boy>0?hiz/boy*adet*ver:NaN;
-const plUz=boy>0?Math.floor(uzun/boy)*adet:NaN;
+const hiz=n('hiz'),uzun=n('uzun'),kal=n('kal')/1000,ver=n('verim')/100,boy=n('boy')/1000,en=n('en')/1000,adet=n('adet'),yog=n('yog'),tart=n('tart');
+const two=$('nhat').value==='2',dif=two&&$('farkli').checked;
+$('farkliL').hidden=!two;$('h2box').hidden=!dif;$('payL').hidden=!two;
+const dara=n('dara'),amb=n('amb'),pamb=n('pamb');
+const vol=en*boy*kal,kg=vol*yog,m2=en*boy;
+const mk=(ad,s,ist,pk,rk)=>{const pp=pk*rk,Pl=ist*pp;return{ad,s,ist,pp,P:Pl,net:Pl*kg,brut:Pl*kg+pp*amb+pamb+dara}};
+const s1=two?Math.min(Math.max(n('pay'),0),100)/100:1;
+const L=[mk('Hat 1',s1,n('istif'),n('pkat'),n('rkat'))];
+if(two)L.push(dif?mk('Hat 2',1-s1,n('istif2'),n('pkat2'),n('rkat2')):mk('Hat 2',1-s1,n('istif'),n('pkat'),n('rkat')));
+const k=L.reduce((a,h)=>a+(h.s>0&&h.P>0?h.s/h.P:0),0);
+const plDk=boy>0?hiz/boy*adet*ver:NaN,plUz=boy>0?Math.floor(uzun/boy)*adet:NaN;
 const palUz=plUz*k,palSa=plDk*60*k;
-L.forEach(h=>{h.plUz=plUz*h.s;h.palUz=h.plUz/h.P;h.palSa=plDk*60*h.s/h.P;h.pdk=plDk*h.s/h.istif});
-const vol=en*boy*kal,kg=vol*yog;
+L.forEach(h=>{h.plUz=plUz*h.s;h.palUz=h.plUz/h.P;h.palSa=plDk*60*h.s/h.P;h.pdk=plDk*h.s/h.ist});
 const real=tart>0&&vol>0?tart/vol:NaN;
-const palKg=kg*plPal,m2=en*boy,palM2=m2*plPal,palM3=vol*plPal;/* palet alanı/hacmi/ağırlığı hat 1 paleti içindir */
+const kap=n('kap'),fire=n('fire')/100,hpal=n('hpal'),maxp=n('maxp'),W=en*adet;
+vKap=W*kal*yog>0&&kap>0?kap*1000*(1-fire)/(60*W*kal*yog):NaN;
+const vPal=hpal>0&&adet>0&&ver>0&&k>0?hpal*boy/(60*adet*ver*k):NaN;
+const same=L.length<2||L[0].P===L[1].P&&L[0].brut===L[1].brut;
+const tamS=h=>{const t=Math.floor(h.palUz+1e-9);return `${f(t,0)} tam + ${f(Math.round(h.plUz-t*h.P),0)} plaka`};
+
 $('o1').textContent=f(palUz,2);
-$('o1s').textContent=isFinite(palUz)?L.map(h=>{const t=Math.floor(h.palUz+1e-9);return `${two?h.ad+': ':''}${f(t,0)} tam palet + ${f(Math.round(h.plUz-t*h.P),0)} plaka`}).join(' · '):'';
+$('o1s').textContent=isFinite(palUz)?L.map(h=>(two?h.ad+': ':'')+tamS(h)).join(' · '):'';
 $('o2').textContent=f(palSa,1);
 $('o2s').textContent=isFinite(palSa)&&palSa>0?(two?L.map(h=>`${h.ad}: ${f(h.palSa,1)}`).join(' · '):`1 palet ${f(60/palSa,1)} dk`):'';
 $('o3').textContent=f(kg,2);
+$('o5').textContent=f(Math.round(L[0].brut),0);
+$('o5s').textContent=same?`kg, net ürün ${f(L[0].net,0)} kg`:`kg (Hat 1) · Hat 2: ${f(Math.round(L[1].brut),0)} kg`;
 $('o4').textContent=f(isFinite(real)?real:yog,1);
-$('o4s').textContent=isFinite(real)?'kg/m³, tartıma göre':'kg/m³, hedef (tartım girilmedi)';
+$('o4s').textContent=isFinite(real)?'kg/m³, tartıma göre':'kg/m³, hedef';
+$('o6').textContent=f(vKap,2);
+$('o6s').textContent=isFinite(vKap)?`m/dk, ${f(kap,1)} t/saat kapasiteye göre`:'m/dk, Gelişmiş\'e kapasite girin';
+
 let fl='';
-if(isFinite(real)){const d=(real-yog)/yog*100,cls=Math.abs(d)<=3?'flag ok':'flag';
-fl=`<div class="${cls}">Tartılan plaka hedeften ${f(Math.abs(d),1)}% ${d>=0?'ağır':'hafif'}: ${f(tart-kg,2)} kg fark. ${Math.abs(d)<=3?'±3% içinde.':'±3% dışında, kontrol edin.'}</div>`}
-if(maxp>0)L.forEach(h=>{const y=h.pdk/maxp*100;fl+=`<div class="${y>100?'flag':'flag ok'}">${two?h.ad:'Paketleme'}: ${f(h.pdk,2)} paket/dk, kapasitenin %${f(y,0)}'i. ${y>100?'Kapasite aşılıyor: hızı düşürün ya da payı değiştirin.':'Kapasite yeterli.'}</div>`});
+if(isFinite(real)){const d=(real-yog)/yog*100,ok=Math.abs(d)<=3;
+fl+=`<div class="flag${ok?' ok':''}">Tartılan plaka hedeften %${f(Math.abs(d),1)} ${d>=0?'ağır':'hafif'} (${f(tart-kg,2)} kg). ${ok?'±%3 içinde.':'±%3 dışında, kontrol edin.'}</div>`}
+if(isFinite(vKap)&&Math.abs(hiz-vKap)>0.05)fl+=`<div class="flag">Girilen hız ${f(hiz,2)} m/dk, olması gereken ${f(vKap,2)} m/dk. Bu hızda ürün ${f(kap*1000*(1-fire)/(60*W*kal*hiz),0)} kg/m³ çıkar.</div>`;
+if(isFinite(vPal))fl+=`<div class="flag ok">Saatte ${f(hpal,1)} palet için hız ${f(vPal,2)} m/dk, kapasite ${f(vPal*60*W*kal*yog/(1-fire)/1000,2)} t/saat olmalı.</div>`;
+if(maxp>0)L.forEach(h=>{const y=h.pdk/maxp*100;fl+=`<div class="flag${y>100?'':' ok'}">${two?h.ad:'Paketleme'}: ${f(h.pdk,2)} paket/dk, kapasitenin %${f(y,0)}'i.${y>100?' Kapasite aşılıyor.':''}</div>`});
 $('flag').innerHTML=fl;
-const rows=[
-['Plaka / dakika',f(plDk,1)],['Plaka / saat',f(plDk*60,0)],['Paket / saat',f(L.reduce((a,h)=>a+h.pdk,0)*60,1)],
-['Hattaki üründen plaka',f(plUz,0)],['Hattaki üründen paket',f(L.reduce((a,h)=>a+h.plUz/h.istif,0),1)],
-...(two?[]:[['Palette plaka',f(plPal,0)]]),
-...(two?L.flatMap(h=>[[`${h.ad}: palette plaka`,f(h.P,0)],[`${h.ad}: paket / dakika`,f(h.pdk,2)],[`${h.ad}: palet / saat`,f(h.palSa,1)],[`${h.ad}: 1 palet süresi`,f(60/h.palSa,1)+' dk'],[`${h.ad}: hattaki üründen palet`,f(h.palUz,2)]]):[]),['Vardiya (8 saat) palet',f(palSa*8,1)],['Gün (24 saat) palet',f(palSa*24,1)],
-['Plaka hacmi',f(vol,4)+' m³'],['Plaka alanı',f(m2,2)+' m²'],
-...L.flatMap(h=>[[`${two?h.ad+': p':'P'}alet alanı`,f(m2*h.P,2)+' m²'],[`${two?h.ad+': p':'P'}alet hacmi`,f(vol*h.P,3)+' m³'],[`${two?h.ad+': p':'P'}alet net ağırlığı`,f(kg*h.P,1)+' kg']]),
-['Saatlik üretim',f(plDk*60*m2,0)+' m²'],['Saatlik üretim',f(plDk*60*kg/1000,2)+' ton']];
-$('dl').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
-lastText=`Hız ${hiz} m/dk, ${n('boy')}×${n('en')}×${n('kal')} mm, ${adet}'li, istif ${istif}, robot ${pkat}×${rkat}${two?`; hat 2 istif ${istif2}, robot ${n('pkat2')}×${n('rkat2')}, pay %${f(s1*100,0)}/${f(s2*100,0)}`:''}\nHattaki ${uzun} m üründen: ${f(palUz,2)} palet\nSaatte: ${f(palSa,1)} palet\nPlaka ağırlığı (${yog} kg/m³): ${f(kg,2)} kg\nYoğunluk: ${f(isFinite(real)?real:yog,1)} kg/m³`;
-mark();
-try{const s={};ids.forEach(i=>s[i]=$(i).value);localStorage.setItem('tasyunu-v1',JSON.stringify(s))}catch(e){}
+
+const R=[['sec','Üretim'],['Plaka / dakika',f(plDk,1)],['Plaka / saat',f(plDk*60,0)],['Paket / saat',f(L.reduce((a,h)=>a+h.pdk,0)*60,1)],
+['Vardiya (8 saat) palet',f(palSa*8,1)],['Gün (24 saat) palet',f(palSa*24,1)],['Saatlik üretim',f(plDk*60*m2,0)+' m²'],['Saatlik üretim',f(plDk*60*kg/1000,2)+' ton'],
+['Hattaki üründen plaka',f(plUz,0)],
+['sec','Plaka'],['Ölçü',`${f(n('boy'),0)} × ${f(n('en'),0)} × ${f(n('kal'),0)} mm`],['Hacim',f(vol,4)+' m³'],['Alan',f(m2,2)+' m²']];
+(same?[L[0]]:L).forEach(h=>R.push(['sec',same?(two?'Palet (iki hat aynı)':'Palet'):h.ad+' paleti'],['Palette paket',f(h.pp,0)],['Palette plaka',f(h.P,0)],
+['Palet alanı',f(m2*h.P,1)+' m²'],['Palet hacmi',f(vol*h.P,3)+' m³'],['Net ürün',f(h.net,1)+' kg'],['Ambalaj + palet',f(h.brut-h.net,1)+' kg'],['Brüt ağırlık',f(h.brut,1)+' kg']));
+if(two)L.forEach(h=>R.push(['sec',h.ad+' üretimi'],['Pay','%'+f(h.s*100,0)],['Paket / dakika',f(h.pdk,2)],['Palet / saat',f(h.palSa,1)],['1 palet süresi',f(60/h.palSa,1)+' dk'],['Hattaki üründen palet',f(h.palUz,2)]));
+$('dl').innerHTML=R.map(r=>r[0]==='sec'?`<dt class="sec">${r[1]}</dt>`:`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+
+lastText=`Hız ${f(hiz,2)} m/dk · ${f(n('boy'),0)}×${f(n('en'),0)}×${f(n('kal'),0)} mm ${adet}'li · ${f(yog,0)} kg/m³
+Hattaki ${f(uzun,0)} m üründen: ${f(palUz,2)} palet
+Saatte: ${f(palSa,1)} palet${two?' ('+L.map(h=>h.ad+' '+f(h.palSa,1)).join(', ')+')':''}
+1 plaka: ${f(kg,2)} kg
+1 palet brüt: ${L.map(h=>f(h.brut,0)+' kg').join(' / ')}
+Yoğunluk: ${f(isFinite(real)?real:yog,1)} kg/m³${isFinite(vKap)?`\nOlması gereken hız: ${f(vKap,2)} m/dk`:''}`;
+try{const s={};ids.forEach(i=>s[i]=get(i));localStorage.setItem('tasyunu-v1',JSON.stringify(s))}catch(e){}
 }
-$('f').addEventListener('input',calc);$('f').addEventListener('change',calc);
+mark();seg();
+$('f').addEventListener('input',()=>{mark();seg();calc()});$('f').addEventListener('change',calc);
 $('f').addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('#seg button').forEach(b=>b.addEventListener('click',()=>{const p=P[b.dataset.p];
-if(p)for(const k in p)$(k).value=p[k];else{b.setAttribute('aria-pressed',true);$('boy').focus()}
-calc();if(!p)document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
-$('use').addEventListener('click',()=>{if(isFinite(window._vKap)){$('hiz').value=+window._vKap.toFixed(2);calc()}});
-$('reset').addEventListener('click',()=>{ids.forEach(i=>$(i).value=D[i]);calc()});
-$('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(lastText);e.target.textContent='Kopyalandı'}catch(x){e.target.textContent='Kopyalanamadı'}setTimeout(()=>e.target.textContent='Sonuçları kopyala',1500)});
+if(p){for(const x in p)$(x).value=p[x];preset=b.dataset.p}else preset='c';seg();calc();if(!p)$('boy').focus()}));
+$('use').addEventListener('click',()=>{if(isFinite(vKap)){$('hiz').value=+vKap.toFixed(2);calc()}});
+$('reset').addEventListener('click',()=>{ids.forEach(i=>set(i,D[i]));mark();seg();calc()});
+$('copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(lastText);b.textContent='Kopyalandı'}catch(x){b.textContent='Kopyalanamadı'}setTimeout(()=>b.textContent='Sonuçları kopyala',1500)});
 calc();
 }
 </script>
